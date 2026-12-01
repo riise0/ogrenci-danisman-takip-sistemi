@@ -1,16 +1,18 @@
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
+from starlette.middleware.sessions import SessionMiddleware
 
-from app.config import APP_NAME
+from app.config import APP_NAME, SECRET_KEY
 from app.database import engine, get_db
+from app.routers import auth
 
-app = FastAPI(title=APP_NAME, version="0.1.0")
+app = FastAPI(title=APP_NAME, version="0.2.0")
 
+# Giriş yapan kullanıcının kimliği imzalı bir çerezde tutulur.
+app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY)
 
-@app.get("/")
-def root() -> dict[str, str]:
-    return {"uygulama": APP_NAME, "durum": "çalışıyor"}
+app.include_router(auth.router)
 
 
 @app.get("/health/db")
