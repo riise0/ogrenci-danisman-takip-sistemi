@@ -67,3 +67,24 @@ pytest
 ## Proje yönetimi
 
 Gereksinimler, sprintler ve görevler JIRA üzerinde (SAPTS projesi) takip edilir.
+
+## LLM kullanımı
+
+Bu projede yapay zekâ aracı olarak Claude (Anthropic, Claude Code) kullanılmıştır.
+
+**Kullanım amaçları**
+
+- Proje iskeletinin, veritabanı bağlantısının, modellerin ve model testlerinin yazılması
+- Veritabanı tasarımının (9 tablo, 6 enum) SQLAlchemy modellerine dönüştürülmesi
+- Use case, sistem bağlam ve gereksinim izlenebilirlik diyagramlarının yeniden çizilmesi
+- JIRA'daki sprint ve görev kayıtlarının eksiklerinin tamamlanması
+- PostgreSQL kurulumu ve GitHub entegrasyonu sırasında hata ayıklama
+
+**Önemli düzeltmeler**
+
+- Veritabanı tasarımında enum adları tablolarda farklı yazılmıştı (`time_status` / `slot_status`,
+  `consultant_meeting_status` / `meeting_status`); kodda tek bir adlandırma kullanıldı.
+- PostgreSQL kurulumu Türkçe yerel ayar nedeniyle başarısız oldu; veritabanı kümesi
+  `--locale=C` ile elle oluşturuldu.
+- Üretilen kod ekip tarafından okunup çalıştırılarak doğrulandı: tablolar PostgreSQL üzerinde
+  oluşturuldu ve testler (`pytest`, 5 test) başarıyla geçti.
