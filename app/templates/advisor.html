@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Danışman sayfası{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Sorumlu olduğum gruplar</h1>
+  {% if groups %}
+  <table>
+    <tr><th>Grup</th><th>Üyeler</th></tr>
+    {% for group in groups %}
+    <tr>
+      <td>{{ group.name }}</td>
+      <td>{% for member in group.members %}{{ member.student.full_name }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Henüz size bağlı bir grup yok.</p>
+  {% endif %}
+</div>
+{% endblock %}

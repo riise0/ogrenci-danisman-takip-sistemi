@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Öğrenci sayfası{% endblock %}
+{% block content %}
+{% if group %}
+<div class="card">
+  <h1>Grubum: {{ group.name }}</h1>
+  <p><strong>Danışman:</strong> {{ group.advisor.full_name }}</p>
+  <h2>Üyeler ({{ group.members|length }}/2)</h2>
+  <table>
+    <tr><th>Ad soyad</th><th>E-posta</th></tr>
+    {% for member in group.members %}
+    <tr><td>{{ member.student.full_name }}</td><td>{{ member.student.email }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <h1>Yeni grup oluştur</h1>
+  {% if advisors %}
+  <form method="post" action="/groups">
+    <label for="name">Grup adı</label>
+    <input id="name" name="name" required>
+    <label for="advisor_id">Danışman</label>
+    <select id="advisor_id" name="advisor_id">
+      {% for advisor in advisors %}
+      <option value="{{ advisor.id }}">{{ advisor.full_name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Grubu oluştur</button>
+  </form>
+  {% else %}
+  <p class="muted">Henüz kayıtlı danışman yok. Grup oluşturmak için önce bir danışmanın kayıt olması gerekir.</p>
+  {% endif %}
+</div>
+<div class="card">
+  <h2>Var olan bir gruba katıl</h2>
+  {% if open_groups %}
+  <form method="post" action="/groups/join">
+    <label for="group_id">Grup</label>
+    <select id="group_id" name="group_id">
+      {% for g in open_groups %}
+      <option value="{{ g.id }}">{{ g.name }} (danışman: {{ g.advisor.full_name }})</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Gruba katıl</button>
+  </form>
+  {% else %}
+  <p class="muted">Katılabileceğiniz boş yeri olan grup yok.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

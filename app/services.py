@@ -54,3 +54,72 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
     if not verify_password(password, user.password_hash):
         return None
     return user
+
+
+# ---------- Grup işlemleri (FR-02, FR-08) ----------
+
+
+def list_advisors(db: Session) -> list[User]:
+    return list(db.scalars(select(User).where(User.role == UserRole.advisor).order_by(User.full_name)))
+
+
+def get_student_group(db: Session, student_id: int) -> ProjectGroup | None:
+    """Öğrencinin üyesi olduğu grup; yoksa None."""
+    return db.scalar(
+        select(ProjectGroup).join(GroupMember).where(GroupMember.student_id == student_id)
+    )
+
+
+def list_open_groups(db: Session) -> list[ProjectGroup]:
+    """Henüz dolmamış (katılınabilir) gruplar."""
+    groups = db.scalars(select(ProjectGroup).order_by(ProjectGroup.name))
+    return [g for g in groups if len(g.members) < MAX_GROUP_MEMBERS]
+
+
+def list_advisor_groups(db: Session, advisor_id: int) -> list[ProjectGroup]:
+    """Danışmanın sorumlu olduğu gruplar (FR-07)."""
+    return list(
+        db.scalars(
+            select(ProjectGroup).where(ProjectGroup.advisor_id == advisor_id).order_by(ProjectGroup.name)
+        )
+    )
+
+
+def _check_student_without_group(db: Session, student: User) -> None:
+    if student.role != UserRole.student:
+        raise ServiceError("Bu işlemi yalnızca öğrenciler yapabilir.")
+    if get_student_group(db, student.id) is not None:
+        raise ServiceError("Zaten bir gruba üyesiniz.")
+
+
+def create_group(db: Session, student: User, name: str, advisor_id: int) -> ProjectGroup:
+    """Öğrenci yeni bir grup oluşturur ve ilk üyesi olur."""
+    _check_student_without_group(db, student)
+
+    name = name.strip()
+    if not name:
+        raise ServiceError("Grup adı boş olamaz.")
+    advisor = db.get(User, advisor_id)
+    if advisor is None or advisor.role != UserRole.advisor:
+        raise ServiceError("Geçerli bir danışman seçin.")
+
+    group = ProjectGroup(name=name, advisor_id=advisor.id)
+    group.members.append(GroupMember(student_id=student.id))
+    db.add(group)
+    db.commit()
+    return group
+
+
+def join_group(db: Session, student: User, group_id: int) -> ProjectGroup:
+    """Öğrenci var olan bir gruba katılır. Grup doluysa işlem reddedilir (BR-01)."""
+    _check_student_without_group(db, student)
+
+    group = db.get(ProjectGroup, group_id)
+    if group is None:
+        raise ServiceError("Grup bulunamadı.")
+    if len(group.members) >= MAX_GROUP_MEMBERS:
+        raise ServiceError(f"Grup dolu. Bir grupta en fazla {MAX_GROUP_MEMBERS} öğrenci olabilir.")
+
+    group.members.append(GroupMember(student_id=student.id))
+    db.commit()
+    return group
