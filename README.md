@@ -9,6 +9,7 @@ tek bir ortamda yönetir.
 - Python 3.12+ ve FastAPI
 - SQLAlchemy 2.0 (ORM)
 - PostgreSQL (yerel deneme için SQLite da desteklenir)
+- Jinja2 (HTML sayfaları)
 - pytest
 
 ## Klasör yapısı
@@ -20,7 +21,12 @@ app/
   init_db.py     Tabloları oluşturan betik
   main.py        FastAPI uygulaması
   models/        Veritabanı modelleri
-tests/           Model testleri
+  security.py    Şifre hash'leme ve doğrulama
+  services.py    İş kuralları (kayıt, giriş, grup işlemleri)
+  deps.py        Sayfaların ortak yardımcıları (oturumdaki kullanıcı, şablonlar)
+  routers/       Sayfalar: auth.py (kayıt, giriş), groups.py (grup, rol sayfaları)
+  templates/     HTML şablonları
+tests/           Model, kayıt/giriş ve grup testleri
 ```
 
 ## Modeller
@@ -46,7 +52,8 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-`.env` dosyasındaki `DATABASE_URL` değerini kendi veritabanınıza göre düzenleyin.
+`.env` dosyasındaki `DATABASE_URL` değerini kendi veritabanınıza göre düzenleyin ve
+`SECRET_KEY` için rastgele uzun bir değer yazın.
 
 ## Çalıştırma
 
@@ -55,8 +62,18 @@ python -m app.init_db
 uvicorn app.main:app --reload
 ```
 
-- `GET /` uygulamanın çalıştığını gösterir.
-- `GET /health/db` veritabanı bağlantısını ve tabloları doğrular.
+Tarayıcıda `http://127.0.0.1:8000` adresini açın.
+
+| Sayfa | Açıklama | Gereksinim |
+|---|---|---|
+| `/register` | Öğrenci ya da danışman olarak kayıt | FR-01 |
+| `/login` | Giriş; role uygun sayfaya yönlendirir | FR-01 |
+| `/student` | Öğrenci sayfası: grup oluşturma, gruba katılma, grup bilgileri | FR-02, FR-08 |
+| `/advisor` | Danışman sayfası: sorumlu olunan gruplar | FR-07 |
+| `/health/db` | Veritabanı bağlantısını ve tabloları doğrular | |
+
+Kurallar: şifreler hash'lenerek saklanır (NFR-01), bir grupta en fazla 2 öğrenci bulunur,
+bir öğrenci yalnızca bir gruba üye olabilir, her rol yalnızca kendi sayfasına erişir.
 
 ## Testler
 
@@ -87,4 +104,4 @@ Bu projede yapay zekâ aracı olarak Claude (Anthropic, Claude Code) kullanılm�
 - PostgreSQL kurulumu Türkçe yerel ayar nedeniyle başarısız oldu; veritabanı kümesi
   `--locale=C` ile elle oluşturuldu.
 - Üretilen kod ekip tarafından okunup çalıştırılarak doğrulandı: tablolar PostgreSQL üzerinde
-  oluşturuldu ve testler (`pytest`, 5 test) başarıyla geçti.
+  oluşturuldu ve testler (`pytest`) başarıyla geçti.
