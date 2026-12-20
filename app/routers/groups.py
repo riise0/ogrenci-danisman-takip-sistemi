@@ -1,21 +1,15 @@
-"""Öğrenci ve danışman sayfaları, grup oluşturma ve gruba katılma (FR-02, FR-07, FR-08)."""
+"""Öğrenci ve danışman ana sayfaları, grup ve proje işlemleri (FR-02, FR-07, FR-08)."""
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, Form, Request
 from sqlalchemy.orm import Session
 
-from app import services
+from app import services, task_services
 from app.database import get_db
-from app.deps import current_user, redirect, templates
+from app.deps import current_user, flash, redirect, render, require_role
 from app.models import User
 from app.models.enums import UserRole
 
 router = APIRouter()
-
-
-def require_role(user: User | None, role: UserRole) -> None:
-    """Kullanıcının rolü sayfaya uygun değilse erişimi engeller (FR-07)."""
-    if user is None or user.role != role:
-        raise HTTPException(status_code=403, detail="Bu sayfaya erişim yetkiniz yok.")
 
 
 def student_page(request: Request, db: Session, user: User, error: str | None = None):
@@ -28,9 +22,7 @@ def student_page(request: Request, db: Session, user: User, error: str | None = 
         "open_groups": [] if group else services.list_open_groups(db),
         "error": error,
     }
-    return templates.TemplateResponse(
-        request, "student.html", context, status_code=400 if error else 200
-    )
+    return render(request, "student.html", context, status_code=400 if error else 200)
 
 
 @router.get("/student")
@@ -73,6 +65,23 @@ def join_group(
     return redirect("/student")
 
 
+@router.post("/project")
+def save_project(
+    request: Request,
+    title: str = Form(""),
+    description: str = Form(""),
+    db: Session = Depends(get_db),
+):
+    """Öğrenci grubunun proje başlığını ve açıklamasını kaydeder (FR-08)."""
+    user = current_user(request, db)
+    require_role(user, UserRole.student)
+    try:
+        task_services.save_project(db, user, title, description)
+    except services.ServiceError as exc:
+        flash(request, str(exc))
+    return redirect("/student")
+
+
 @router.get("/advisor")
 def advisor_home(request: Request, db: Session = Depends(get_db)):
     user = current_user(request, db)
@@ -80,4 +89,4 @@ def advisor_home(request: Request, db: Session = Depends(get_db)):
         return redirect("/login")
     require_role(user, UserRole.advisor)
     groups = services.list_advisor_groups(db, user.id)
-    return templates.TemplateResponse(request, "advisor.html", {"user": user, "groups": groups})
+    return render(request, "advisor.html", {"user": user, "groups": groups})

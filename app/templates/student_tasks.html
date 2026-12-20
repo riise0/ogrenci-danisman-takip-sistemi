@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Görevler{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Görevlerim</h1>
+  {% if not group %}
+  <p class="muted">Görevleri görmek için önce bir gruba üye olmalısınız.</p>
+  {% elif tasks %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>Görev</th><th>Son tarih</th><th>Durum</th></tr>
+    {% for task in tasks %}
+    <tr>
+      <td><a href="/tasks/{{ task.id }}">{{ task.title }}</a></td>
+      <td>{{ task.due_at|dt }}</td>
+      <td><span class="badge {{ 'ok' if task.status.value == 'approved' else 'bad' if task.status.value == 'revision_requested' else 'warn' if task.status.value == 'submitted' }}">{{ task.status|label }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">Grubunuza henüz görev atanmadı.</p>
+  {% endif %}
+</div>
+{% endblock %}

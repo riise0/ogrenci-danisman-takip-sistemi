@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+{% set is_student = user.role.value == "student" %}
+<div class="card">
+  <h1>{{ task.title }}</h1>
+  <p>
+    <span class="badge {{ 'ok' if task.status.value == 'approved' else 'bad' if task.status.value == 'revision_requested' else 'warn' if task.status.value == 'submitted' }}">{{ task.status|label }}</span>
+  </p>
+  <p><strong>Grup:</strong> {{ task.group.name }} &nbsp; <strong>Son tarih:</strong> {{ task.due_at|dt }}</p>
+  {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+  {% if is_student and task.status.value == "todo" %}
+  <form method="post" action="/tasks/{{ task.id }}/start">
+    <button type="submit">Çalışmaya başladım</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if is_student and task.status.value not in ["approved", "cancelled"] %}
+<div class="card">
+  <h2>Dosya teslim et</h2>
+  <form method="post" action="/tasks/{{ task.id }}/submissions" enctype="multipart/form-data">
+    <label for="file">Dosya (pdf, docx, zip, txt, png, jpg; en fazla 10 MB)</label>
+    <input id="file" name="file" type="file" required>
+    <button type="submit">Teslim et</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Teslimler</h2>
+  {% if task.submissions %}
+  {% for submission in task.submissions|reverse %}
+  <div style="padding: 12px 0; border-bottom: 1px solid #dfe1e6;">
+    <strong>Sürüm {{ submission.version_no }}</strong>
+    – <a href="/submissions/{{ submission.id }}/download">{{ submission.file_name }}</a>
+    {% if is_late(submission, task) %}<span class="badge bad">Geç teslim</span>{% endif %}
+    <div class="muted">{{ submission.uploader.full_name }}, {{ submission.submitted_at|dt }}</div>
+
+    {% for feedback in submission.feedback %}
+    <div class="feedback">
+      <span class="badge {{ 'ok' if feedback.decision.value == 'approved' else 'bad' }}">{{ feedback.decision|label }}</span>
+      <span class="muted">{{ feedback.advisor.full_name }}, {{ feedback.reviewed_at|dt }}</span>
+      {% if feedback.comment %}<div>{{ feedback.comment }}</div>{% endif %}
+    </div>
+    {% endfor %}
+
+    {% if not is_student and not submission.feedback and loop.first %}
+    <form method="post" action="/submissions/{{ submission.id }}/feedback">
+      <label for="comment">Geri bildirim</label>
+      <textarea id="comment" name="comment"></textarea>
+      <button type="submit" name="decision" value="approved">Onayla</button>
+      <button type="submit" name="decision" value="revision_requested" class="secondary">Düzeltme iste</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="muted">Bu göreve henüz teslim yapılmadı.</p>
+  {% endif %}
+</div>
+{% endblock %}

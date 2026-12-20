@@ -19,6 +19,10 @@ class ServiceError(Exception):
     """Kullanıcıya gösterilecek iş kuralı hatası."""
 
 
+class AccessError(ServiceError):
+    """Kullanıcının yetkisi olmayan bir kayda erişme denemesi (FR-07)."""
+
+
 # ---------- Kayıt ve giriş (FR-01) ----------
 
 

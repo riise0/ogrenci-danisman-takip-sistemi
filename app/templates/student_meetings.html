@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Görüşmeler{% endblock %}
+{% block content %}
+{% if not group %}
+<div class="card">
+  <h1>Görüşmeler</h1>
+  <p class="muted">Görüşme talep etmek için önce bir gruba üye olmalısınız.</p>
+</div>
+{% else %}
+<div class="card">
+  <h1>Görüşme talep et</h1>
+  <p class="muted">Danışman: {{ group.advisor.full_name }}</p>
+  {% if slots %}
+  <form method="post" action="/meetings">
+    <label for="slot_id">Uygun saat</label>
+    <select id="slot_id" name="slot_id">
+      {% for slot in slots %}
+      <option value="{{ slot.id }}">{{ slot.starts_at|dt }} – {{ slot.ends_at|dt }}</option>
+      {% endfor %}
+    </select>
+    <label for="topic">Konu</label>
+    <input id="topic" name="topic" maxlength="250">
+    <button type="submit">Talep gönder</button>
+  </form>
+  {% else %}
+  <p class="muted">Danışmanınızın şu an uygun bir saati yok.</p>
+  {% endif %}
+</div>
+<div class="card">
+  <h2>Görüşme taleplerim</h2>
+  {% if meetings %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>Saat</th><th>Konu</th><th>Durum</th><th>Danışman notu</th></tr>
+    {% for meeting in meetings %}
+    <tr>
+      <td>{{ meeting.slot.starts_at|dt }}</td>
+      <td>{{ meeting.topic or "-" }}</td>
+      <td><span class="badge {{ 'ok' if meeting.status.value == 'approved' else 'bad' if meeting.status.value == 'rejected' else 'warn' }}">{{ meeting.status|label }}</span></td>
+      <td>{{ meeting.decision_note or "-" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">Henüz görüşme talebiniz yok.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

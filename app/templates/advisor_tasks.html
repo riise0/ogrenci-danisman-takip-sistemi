@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Görevler{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Görev ata</h1>
+  {% if groups %}
+  <form method="post" action="/advisor/tasks">
+    <label for="group_id">Grup</label>
+    <select id="group_id" name="group_id">
+      {% for group in groups %}
+      <option value="{{ group.id }}">{{ group.name }}</option>
+      {% endfor %}
+    </select>
+    <label for="title">Görev başlığı</label>
+    <input id="title" name="title" maxlength="200" required>
+    <label for="description">Açıklama</label>
+    <textarea id="description" name="description"></textarea>
+    <label for="due_at">Son teslim tarihi</label>
+    <input id="due_at" name="due_at" type="datetime-local" required>
+    <button type="submit">Görevi ata</button>
+  </form>
+  {% else %}
+  <p class="muted">Görev atamak için size bağlı bir grup olmalı.</p>
+  {% endif %}
+</div>
+<div class="card">
+  <h2>Atadığım görevler</h2>
+  {% if tasks %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>Görev</th><th>Grup</th><th>Son tarih</th><th>Durum</th></tr>
+    {% for task in tasks %}
+    <tr>
+      <td><a href="/tasks/{{ task.id }}">{{ task.title }}</a></td>
+      <td>{{ task.group.name }}</td>
+      <td>{{ task.due_at|dt }}</td>
+      <td><span class="badge {{ 'ok' if task.status.value == 'approved' else 'bad' if task.status.value == 'revision_requested' else 'warn' if task.status.value == 'submitted' }}">{{ task.status|label }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">Henüz görev atamadınız.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -5,15 +5,17 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import APP_NAME, SECRET_KEY
 from app.database import engine, get_db
-from app.routers import auth, groups
+from app.routers import auth, groups, meetings, tasks
 
-app = FastAPI(title=APP_NAME, version="0.2.0")
+app = FastAPI(title=APP_NAME, version="1.0.0")
 
 # Giriş yapan kullanıcının kimliği imzalı bir çerezde tutulur.
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY)
 
 app.include_router(auth.router)
 app.include_router(groups.router)
+app.include_router(meetings.router)
+app.include_router(tasks.router)
 
 
 @app.get("/health/db")

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Görüşmeler{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Uygun saat ekle</h1>
+  <form method="post" action="/advisor/slots">
+    <div class="row">
+      <div>
+        <label for="starts_at">Başlangıç</label>
+        <input id="starts_at" name="starts_at" type="datetime-local" required>
+      </div>
+      <div>
+        <label for="ends_at">Bitiş</label>
+        <input id="ends_at" name="ends_at" type="datetime-local" required>
+      </div>
+    </div>
+    <button type="submit">Saati ekle</button>
+  </form>
+</div>
+<div class="card">
+  <h2>Görüşme talepleri</h2>
+  {% if meetings %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>Saat</th><th>Grup</th><th>Konu</th><th>Durum</th><th>Karar</th></tr>
+    {% for meeting in meetings %}
+    <tr>
+      <td>{{ meeting.slot.starts_at|dt }}</td>
+      <td>{{ meeting.group.name }}</td>
+      <td>{{ meeting.topic or "-" }}</td>
+      <td><span class="badge {{ 'ok' if meeting.status.value == 'approved' else 'bad' if meeting.status.value == 'rejected' else 'warn' }}">{{ meeting.status|label }}</span></td>
+      <td>
+        {% if meeting.status.value == "pending" %}
+        <form method="post" action="/meetings/{{ meeting.id }}/decision">
+          <input name="note" placeholder="Not (isteğe bağlı)" aria-label="Not">
+          <button type="submit" name="decision" value="approve">Onayla</button>
+          <button type="submit" name="decision" value="reject" class="secondary">Reddet</button>
+        </form>
+        {% else %}{{ meeting.decision_note or "-" }}{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">Henüz görüşme talebi yok.</p>
+  {% endif %}
+</div>
+<div class="card">
+  <h2>Saatlerim</h2>
+  {% if slots %}
+  <table>
+    <tr><th>Başlangıç</th><th>Bitiş</th><th>Durum</th></tr>
+    {% for slot in slots %}
+    <tr>
+      <td>{{ slot.starts_at|dt }}</td>
+      <td>{{ slot.ends_at|dt }}</td>
+      <td><span class="badge {{ 'ok' if slot.status.value == 'available' }}">{{ slot.status|label }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Henüz saat eklemediniz.</p>
+  {% endif %}
+</div>
+{% endblock %}

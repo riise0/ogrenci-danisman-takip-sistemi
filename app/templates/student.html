@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Öğrenci sayfası{% endblock %}
+{% block title %}Grubum{% endblock %}
 {% block content %}
 {% if group %}
 <div class="card">
@@ -12,6 +12,23 @@
     <tr><td>{{ member.student.full_name }}</td><td>{{ member.student.email }}</td></tr>
     {% endfor %}
   </table>
+</div>
+<div class="card">
+  <h2>Proje bilgileri</h2>
+  {% if group.project %}
+  <p><strong>{{ group.project.title }}</strong>
+     <span class="badge">{{ group.project.status|label }}</span></p>
+  {% if group.project.description %}<p>{{ group.project.description }}</p>{% endif %}
+  {% else %}
+  <p class="muted">Henüz proje bilgisi girilmedi.</p>
+  {% endif %}
+  <form method="post" action="/project">
+    <label for="title">Proje başlığı</label>
+    <input id="title" name="title" value="{{ group.project.title if group.project else '' }}" required>
+    <label for="description">Açıklama</label>
+    <textarea id="description" name="description">{{ group.project.description or '' if group.project else '' }}</textarea>
+    <button type="submit">Proje bilgisini kaydet</button>
+  </form>
 </div>
 {% else %}
 <div class="card">
