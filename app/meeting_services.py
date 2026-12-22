@@ -20,6 +20,10 @@ def add_slot(db: Session, advisor: User, starts_at: datetime, ends_at: datetime)
         raise ServiceError("Bitiş saati başlangıç saatinden sonra olmalıdır.")
     if starts_at <= now_utc():
         raise ServiceError("Geçmiş bir saat eklenemez.")
+    # İki aralık, biri diğeri bitmeden başlıyorsa çakışır; uç uca saatler çakışmaz.
+    for slot in list_advisor_slots(db, advisor.id):
+        if as_utc(slot.starts_at) < ends_at and starts_at < as_utc(slot.ends_at):
+            raise ServiceError("Bu saat, eklediğiniz başka bir saatle çakışıyor.")
 
     slot = ConsultantMeetingTime(advisor_id=advisor.id, starts_at=starts_at, ends_at=ends_at)
     db.add(slot)

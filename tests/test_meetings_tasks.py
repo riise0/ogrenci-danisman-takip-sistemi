@@ -22,7 +22,7 @@ from app.models.enums import (
     TaskStatus,
     UserRole,
 )
-from app.timeutil import now_utc
+from app.timeutil import as_utc, now_utc
 
 PASSWORD = "gizli-sifre-1"
 
@@ -134,6 +134,30 @@ def test_bitis_baslangictan_once_olamaz(db, world):
     start = now_utc() + timedelta(days=1)
     with pytest.raises(services.ServiceError):
         meeting_services.add_slot(db, world["advisor"], start, start - timedelta(minutes=5))
+
+
+@pytest.mark.parametrize(
+    "start_min, end_min",
+    [(15, 45), (-15, 15), (0, 30), (5, 25), (-10, 40)],
+    ids=["sonu_tasiyor", "basi_tasiyor", "ayni_saat", "icinde", "kapsiyor"],
+)
+def test_cakisan_saat_eklenemez(db, world, start_min, end_min):
+    """DEF-01: danışmanın var olan 30 dakikalık saatiyle çakışan aralık reddedilir."""
+    slot = _slot(db, world["advisor"])
+    start = as_utc(slot.starts_at)
+    with pytest.raises(services.ServiceError, match="çakışıyor"):
+        meeting_services.add_slot(
+            db, world["advisor"], start + timedelta(minutes=start_min), start + timedelta(minutes=end_min)
+        )
+
+
+def test_uc_uca_saat_ve_baska_danismanin_saati_cakismaz(db, world):
+    slot = _slot(db, world["advisor"])
+    start, end = as_utc(slot.starts_at), as_utc(slot.ends_at)
+    meeting_services.add_slot(db, world["advisor"], end, end + timedelta(minutes=30))
+    meeting_services.add_slot(db, world["advisor"], start - timedelta(minutes=30), start)
+    meeting_services.add_slot(db, world["other_advisor"], start, end)
+    assert len(meeting_services.list_advisor_slots(db, world["advisor"].id)) == 3
 
 
 def test_danisman_talebi_onaylar(db, world):
