@@ -162,7 +162,17 @@ def test_yanlis_sifrede_hata_mesaji_gosterilir(client):
 
 def test_ogrenci_danisman_sayfasina_giremez(client):
     _register(client, "ogr@okul.edu.tr", "student")
-    assert client.get("/advisor").status_code == 403
+    response = client.get("/advisor")
+    assert response.status_code == 403
+    # DEF-02: ham JSON yerine hata sayfası gösterilir
+    assert response.headers["content-type"].startswith("text/html")
+    assert "Bu sayfaya erişim yetkiniz yok." in response.text and "Ana sayfaya dön" in response.text
+
+
+def test_olmayan_adres_hata_sayfasi_gosterir(client):
+    response = client.get("/olmayan-sayfa")
+    assert response.status_code == 404
+    assert "Sayfa bulunamadı" in response.text and "Ana sayfaya dön" in response.text
 
 
 def test_giris_yapmayan_kullanici_giris_sayfasina_yonlendirilir(client):

@@ -111,6 +111,7 @@ Tarayıcıda `http://127.0.0.1:8000` adresini açın.
 - Öğrenci yalnızca kendi grubunun görev ve dosyalarına erişir (BR-02).
 - Danışman yalnızca sorumlu olduğu grupları yönetir (BR-03).
 - Her teslim yeni bir sürümdür; önceki teslimler ve geri bildirimler silinmez (BR-04).
+- Danışmanın görüşme saatleri birbiriyle çakışamaz; uç uca saatler eklenebilir (FR-03).
 
 ## Açık soruların kararları
 
@@ -131,7 +132,7 @@ Gereksinim dokümanındaki açık sorular geliştirme sırasında şöyle karara
 pytest
 ```
 
-43 otomatik test vardır. Testler bellek içi SQLite ve geçici bir klasör kullanır;
+50 otomatik test vardır. Testler bellek içi SQLite ve geçici bir klasör kullanır;
 PostgreSQL'deki veriye ve gerçek dosyalara dokunmaz.
 
 | Dosya | Kapsam |
